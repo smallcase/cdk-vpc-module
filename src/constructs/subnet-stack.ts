@@ -4,6 +4,7 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { Construct } from 'constructs';
 import { AddRouteOptions, NetworkACL } from './network';
 import { ObjToStrMap } from '../utils/common';
+import { addNetworkAclEntries } from '../utils/nacl';
 
 interface SubnetStackProps extends cdk.NestedStackProps {
   vpc: ec2.Vpc;
@@ -114,33 +115,9 @@ export class SubnetStack extends cdk.NestedStack {
     Tags.of(this.nacl).add(NAME_TAG, this.nacl.node.path);
 
     // Add NACL entries
-    props.ingressNetworkACL?.forEach((ingressNACL, index) => {
-      new ec2.NetworkAclEntry(
-        this,
-        `${props.subnetGroupName}IngressNACL-${index}`,
-        {
-          ruleNumber: 100 + index,
-          cidr: ingressNACL.cidr,
-          networkAcl: this.nacl,
-          traffic: ingressNACL.traffic,
-          direction: ec2.TrafficDirection.INGRESS,
-        },
-      );
-    });
+    addNetworkAclEntries(this, `${props.subnetGroupName}IngressNACL`, this.nacl, props.ingressNetworkACL, ec2.TrafficDirection.INGRESS);
 
-    props.egressNetworkACL?.forEach((egressNACL, index) => {
-      new ec2.NetworkAclEntry(
-        this,
-        `${props.subnetGroupName}EgressNACL-${index}`,
-        {
-          ruleNumber: 100 + index,
-          cidr: egressNACL.cidr,
-          networkAcl: this.nacl,
-          traffic: egressNACL.traffic,
-          direction: ec2.TrafficDirection.EGRESS,
-        },
-      );
-    });
+    addNetworkAclEntries(this, `${props.subnetGroupName}EgressNACL`, this.nacl, props.egressNetworkACL, ec2.TrafficDirection.EGRESS);
 
     // Outputs
     new cdk.CfnOutput(this, `${props.subnetGroupName}OutputSubnets`, {

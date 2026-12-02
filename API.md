@@ -2691,6 +2691,8 @@ const networkACL: NetworkACL = { ... }
 | --- | --- | --- |
 | <code><a href="#@smallcase/cdk-vpc-module.NetworkACL.property.cidr">cidr</a></code> | <code>aws-cdk-lib.aws_ec2.AclCidr</code> | *No description.* |
 | <code><a href="#@smallcase/cdk-vpc-module.NetworkACL.property.traffic">traffic</a></code> | <code>aws-cdk-lib.aws_ec2.AclTraffic</code> | *No description.* |
+| <code><a href="#@smallcase/cdk-vpc-module.NetworkACL.property.ruleAction">ruleAction</a></code> | <code>aws-cdk-lib.aws_ec2.Action</code> | Whether matching traffic is allowed or denied. |
+| <code><a href="#@smallcase/cdk-vpc-module.NetworkACL.property.ruleNumber">ruleNumber</a></code> | <code>number</code> | Rule number; |
 
 ---
 
@@ -2711,6 +2713,34 @@ public readonly traffic: AclTraffic;
 ```
 
 - *Type:* aws-cdk-lib.aws_ec2.AclTraffic
+
+---
+
+##### `ruleAction`<sup>Optional</sup> <a name="ruleAction" id="@smallcase/cdk-vpc-module.NetworkACL.property.ruleAction"></a>
+
+```typescript
+public readonly ruleAction: Action;
+```
+
+- *Type:* aws-cdk-lib.aws_ec2.Action
+- *Default:* ec2.Action.ALLOW
+
+Whether matching traffic is allowed or denied.
+
+---
+
+##### `ruleNumber`<sup>Optional</sup> <a name="ruleNumber" id="@smallcase/cdk-vpc-module.NetworkACL.property.ruleNumber"></a>
+
+```typescript
+public readonly ruleNumber: number;
+```
+
+- *Type:* number
+- *Default:* 100 + the entry's position in the list
+
+Rule number;
+
+lower numbers are evaluated first. Must be unique per direction within a subnet group.
 
 ---
 

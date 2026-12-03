@@ -197,6 +197,26 @@ app.synth();
 ```
 Please refer [here](/API.md) to check how to use individual resource constructs.
 
+## NACL rule numbers and deny rules
+
+Each entry in `ingressNetworkACL` / `egressNetworkACL` can set `ruleNumber` and `ruleAction`. Without them an entry
+gets rule number `100 + its position` and is an allow rule, as before, so existing stacks don't change.
+
+```ts
+ingressNetworkACL: [
+  // rule 100, allow (unchanged)
+  { cidr: ec2.AclCidr.ipv4('0.0.0.0/0'), traffic: ec2.AclTraffic.allTraffic() },
+  // SSH only from the VPN subnets; lower numbers are evaluated first
+  { cidr: ec2.AclCidr.ipv4('10.136.1.0/24'), traffic: ec2.AclTraffic.tcpPort(22), ruleNumber: 80 },
+  { cidr: ec2.AclCidr.anyIpv4(), traffic: ec2.AclTraffic.tcpPort(22), ruleNumber: 90, ruleAction: ec2.Action.DENY },
+],
+```
+
+- Rule numbers must be unique per direction within a subnet group and between 1 and 32766; synth fails otherwise.
+- Construct IDs are based on the entry's position. Add new entries at the end of the list: inserting one shifts the
+  IDs of the entries after it, and CloudFormation then replaces them (which fails while the old entry still holds the
+  rule number).
+
 ## Pinning egress to a single NAT gateway
 
 By default every private subnet gets an automatic `0.0.0.0/0` route to the NAT gateway in its own AZ. Set `skipDefaultNatRoute: true` on a subnet group to opt out, and declare your own default route so all AZs of the group egress through one NAT gateway:

@@ -11,10 +11,23 @@ import { HostedZoneConfig, HostedZoneStack } from './hosted-zone';
 import { SubnetStack } from './subnet-stack';
 import { VpcEndpointServiceNestedStack, VpcEndpontServiceConfig } from './vpc-endpoint-service';
 import { ObjToStrMap } from '../utils/common';
+import { addNetworkAclEntries } from '../utils/nacl';
 
 export interface NetworkACL {
   readonly cidr: ec2.AclCidr;
   readonly traffic: ec2.AclTraffic;
+  /**
+   * Rule number; lower numbers are evaluated first. Must be unique per direction within a subnet group.
+   *
+   * @default 100 + the entry's position in the list
+   */
+  readonly ruleNumber?: number;
+  /**
+   * Whether matching traffic is allowed or denied.
+   *
+   * @default ec2.Action.ALLOW
+   */
+  readonly ruleAction?: ec2.Action;
 }
 
 export interface AddRouteOptions {
@@ -341,32 +354,8 @@ export class Network extends Construct {
         },
       });
       Tags.of(nacl).add(NAME_TAG, nacl.node.path);
-      option.ingressNetworkACL?.forEach((ingressNACL, index) => {
-        new ec2.NetworkAclEntry(
-          this,
-          `${option.subnetGroupName}IngressNACL-${index}`,
-          {
-            ruleNumber: 100 + index,
-            cidr: ingressNACL.cidr,
-            networkAcl: nacl,
-            traffic: ingressNACL.traffic,
-            direction: ec2.TrafficDirection.INGRESS,
-          },
-        );
-      });
-      option.egressNetworkACL?.forEach((ingressNACL, index) => {
-        new ec2.NetworkAclEntry(
-          this,
-          `${option.subnetGroupName}EgressNACL-${index}`,
-          {
-            ruleNumber: 100 + index,
-            cidr: ingressNACL.cidr,
-            networkAcl: nacl,
-            traffic: ingressNACL.traffic,
-            direction: ec2.TrafficDirection.EGRESS,
-          },
-        );
-      });
+      addNetworkAclEntries(this, `${option.subnetGroupName}IngressNACL`, nacl, option.ingressNetworkACL, ec2.TrafficDirection.INGRESS);
+      addNetworkAclEntries(this, `${option.subnetGroupName}EgressNACL`, nacl, option.egressNetworkACL, ec2.TrafficDirection.EGRESS);
 
       new CfnOutput(this, `${option.subnetGroupName}OutPutSubnets`, {
         value: subnets

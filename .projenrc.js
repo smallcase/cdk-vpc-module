@@ -52,4 +52,12 @@ for (const [action, sha] of Object.entries(ACTION_PINS)) {
   project.github?.actions.set(action, `${action}@${sha}`);
 }
 
+// GitHub blocks `pull_request_target` on public repositories by default, so run the
+// PR title lint on `pull_request` instead (it only reads the PR title).
+const prLint = project.github?.tryFindWorkflow('pull-request-lint')?.file;
+prLint?.addOverride('on.pull_request', {
+  types: ['labeled', 'opened', 'synchronize', 'reopened', 'ready_for_review', 'edited'],
+});
+prLint?.addDeletionOverride('on.pull_request_target');
+
 project.synth();

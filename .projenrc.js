@@ -37,4 +37,19 @@ const project = new AwsCdkConstructLibrary({
   // packageName: undefined,  /* The "name" in package.json. */
 });
 project.gitignore.addPatterns('.DS_Store');
+// Pin GitHub Actions to commit SHAs (org GitHub Actions security rollout).
+// projen writes these into every generated workflow.
+const ACTION_PINS = {
+  'actions/checkout':                    'd23441a48e516b6c34aea4fa41551a30e30af803', // v6.1.0
+  'actions/download-artifact':           '9000827ccba6bdab643e8b6fd33ac0654aef8333', // v8.0.2
+  'actions/setup-node':                  '249970729cb0ef3589644e2896645e5dc5ba9c38', // v6.5.0
+  'actions/setup-python':                '6d4fd22b20465ccc0f7354476588e8df7c9ca0e0', // v7.1.0
+  'actions/upload-artifact':             'cf430e030ddbb5b0abf93d22962f4752f3646cd9', // v7.0.2
+  'amannn/action-semantic-pull-request': '2252a14e810aa9b85c2d560bd7070c802206ecf6', // v6.1.2
+  'peter-evans/create-pull-request':     '3ffccacd46053766916f087ce41d627c0b8cf2d1', // v8.1.3
+};
+for (const [action, sha] of Object.entries(ACTION_PINS)) {
+  project.github?.actions.set(action, `${action}@${sha}`);
+}
+
 project.synth();
